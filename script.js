@@ -14,10 +14,11 @@
 
   // ---------- Mobile Menu Toggle ----------
   if (menuToggle && navLinks) {
+    menuToggle.setAttribute('aria-expanded', 'false');
     menuToggle.addEventListener('click', function () {
-      navLinks.classList.toggle('open');
-      // Animate hamburger to X
+      var isOpen = navLinks.classList.toggle('open');
       menuToggle.classList.toggle('active');
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
     });
 
     // Close menu when a link is clicked
@@ -25,20 +26,29 @@
       link.addEventListener('click', function () {
         navLinks.classList.remove('open');
         menuToggle.classList.remove('active');
+        menuToggle.setAttribute('aria-expanded', 'false');
       });
     });
   }
 
   // ---------- Dark / Light Theme Toggle ----------
   function getPreferredTheme() {
-    var stored = localStorage.getItem('kinesis-theme');
-    if (stored) return stored;
+    try {
+      var stored = localStorage.getItem('kinesis-theme');
+      if (stored) return stored;
+    } catch {
+      // Ignore storage read failures
+    }
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('kinesis-theme', theme);
+    try {
+      localStorage.setItem('kinesis-theme', theme);
+    } catch {
+      // Ignore storage write failures
+    }
   }
 
   // Apply saved theme on load
